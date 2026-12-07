@@ -17,8 +17,7 @@ export default function FormularDestinatie({ onAdd, seTrimite }) {
         const eroriNoi = valideaza(valori)
         setErori(eroriNoi)
 
-        // Permitem trimiterea pentru a declansa validarea 400 de pe server pentru laborator
-        // if (Object.keys(eroriNoi).length > 0) return
+        if (Object.keys(eroriNoi).length > 0) return
 
         const adaugata = await onAdd({
             id: crypto.randomUUID(),

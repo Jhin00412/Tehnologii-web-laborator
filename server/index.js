@@ -3,7 +3,9 @@ import cors from 'cors'
 import { pool } from './db.js'
 import statistici from './rute/statistici.js'
 import jurnalRouter from './rute/jurnal.js'
+import auth from './rute/auth.js'
 import { jurnal } from './jurnal.js'
+import { cereToken } from './autentificare.js'
 
 const app = express()
 
@@ -41,7 +43,7 @@ app.get('/api/destinatii', async (req, res) => {
 })
 
 // Exercițiul 2: Adăugarea unei destinații
-app.post('/api/destinatii', async (req, res) => {
+app.post('/api/destinatii', cereToken, async (req, res) => {
   const { oras, tara, zile } = req.body
   if (!oras || !tara || !Number.isInteger(zile) || zile < 1 || zile > 30) {
     return res.status(400).json({ eroare: 'Date invalide.' })
@@ -56,7 +58,7 @@ app.post('/api/destinatii', async (req, res) => {
 })
 
 // Exercițiul 3a: Modificarea stării vizitat
-app.patch('/api/destinatii/:id', async (req, res) => {
+app.patch('/api/destinatii/:id', cereToken, async (req, res) => {
   const id = req.params.id
   const { vizitat } = req.body ?? {}
 
@@ -77,11 +79,23 @@ app.patch('/api/destinatii/:id', async (req, res) => {
   res.json({ ...d, id: String(d.id), vizitat: Boolean(d.vizitat) })
 })
 
+// Exercițiul 2c (Lab 6): Ștergerea unei destinații
+app.delete('/api/destinatii/:id', cereToken, async (req, res) => {
+  const [rezultat] = await pool.query('DELETE FROM destinatii WHERE id = ?', [req.params.id])
+  if (rezultat.affectedRows === 0) {
+    return res.status(404).json({ eroare: 'Destinația nu există' })
+  }
+  res.status(204).end()
+})
+
 // Exercițiul 3c: Panou statistici
 app.use('/api/statistici', statistici)
 
 // Exercițiul 4b: Jurnal de cereri
 app.use('/api/jurnal', jurnalRouter)
+
+// Exercițiul 1a (Lab 6): Autentificare
+app.use('/api/auth', auth)
 
 const PORT = process.env.PORT || 3000
 app.listen(PORT, () => {
